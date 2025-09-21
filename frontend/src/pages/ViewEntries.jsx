@@ -4,32 +4,35 @@ import "bootstrap/dist/css/bootstrap.min.css";
 import Sidebar from "../components/Sidebar";
 import "./ViewEntries.css";
 
+const baseUrl = process.env.REACT_APP_API_URL;
+
 export default function ViewEntries() {
   const [entries, setEntries] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    // Get token from localStorage
-    const token = localStorage.getItem("myDiaryToken");
-    // Use the correct backend endpoint (update if yours differs!)
-    fetch("http://localhost:5001/api/diary", {
-      headers: {
-        "Authorization": `Bearer ${token}`,
-      },
-    })
-      .then((res) => {
-        if (!res.ok) throw new Error("Failed to fetch diary entries");
-        return res.json();
-      })
-      .then((data) => {
-        setEntries(data.data || []); // If your backend returns {data: [...]}
-        setLoading(false);
-      })
-      .catch((err) => {
+    const fetchEntries = async () => {
+      const token = localStorage.getItem("myDiaryToken");
+
+      try {
+        const response = await fetch(`${baseUrl}/api/diary`, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (!response.ok) throw new Error("Failed to fetch diary entries");
+        const data = await response.json();
+        setEntries(data.data || []);
+      } catch (err) {
         setError(err.message);
+      } finally {
         setLoading(false);
-      });
+      }
+    };
+
+    fetchEntries();
   }, []);
 
   if (loading) {

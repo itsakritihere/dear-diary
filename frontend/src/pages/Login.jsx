@@ -10,35 +10,32 @@ export default function Login() {
   const navigate = useNavigate();
   const baseUrl = process.env.REACT_APP_API_URL; // initialize navigate
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setError("");
+ const handleSubmit = async (e) => {
+  e.preventDefault();
+  setError("");
 
-    try {
-      const response = await (`${baseUrl}/api/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+  try {
+    const response = await fetch(`${baseUrl}/api/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
 
-      const data = await response.json();
+    const data = await response.json();
 
-      if (response.ok) {
-        console.log("Login successful:", data);
-        
-        // FIXED: Use consistent key name for token storage
-        localStorage.setItem("myDiaryToken", data.token);
-
-        // FIXED: Navigate to /dashboard (lowercase) to match your routing
-        navigate("/dashboard");
-      } else {
-        setError(data.message || "Login failed");
-      }
-    } catch (err) {
-      setError("Network error");
-      console.error(err);
+    if (response.ok) {
+      console.log("Login successful:", data);
+      localStorage.setItem("myDiaryToken", data.token);
+      navigate("/dashboard");
+    } else {
+      setError(data.message || "Login failed");
     }
-  };
+  } catch (err) {
+    setError("Network error");
+    console.error(err);
+  }
+};
+
 
   return (
   <div className="login-bg">
