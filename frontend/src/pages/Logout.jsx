@@ -1,6 +1,7 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import "./Logout.css";
+const baseUrl = process.env.REACT_APP_API_URL;
 
 export default function Logout() {
   const navigate = useNavigate();
